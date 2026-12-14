@@ -68,7 +68,9 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
   background: var(--card); color: var(--ink); font-weight: 600; font-size: .9rem; cursor: pointer;
 }
 .ghost svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ghost:hover { border-color: var(--isec); color: var(--isec); }
+.ghost:hover:not(:disabled) { border-color: var(--isec); color: var(--isec); }
+.ghost:disabled { opacity: .45; cursor: default; }
+.head-btns { display: flex; gap: 8px; flex: none; }
 
 /* T011: progresso */
 .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
@@ -206,6 +208,8 @@ footer { margin-top: 18px; color: var(--muted); font-size: .78rem; text-align: c
   .front .topic { left: 20px; top: 18px; }
   .tap { left: 20px; right: 20px; }
   .session-head h1 { font-size: 1.05rem; }
+  .head-btns { flex-direction: column; }
+  .head-btns .ghost { padding: 7px 10px; font-size: .82rem; justify-content: center; }
   .end-actions > button { flex: 1; justify-content: center; }
 }
 

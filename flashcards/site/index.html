@@ -28,10 +28,16 @@
         <span class="eyebrow">Flashcards de Estudo</span>
         <h1 id="sessionTitle">Metodologias de Desenvolvimento de Software</h1>
       </div>
-      <button class="ghost" id="shuffleBtn" title="Baralhar (tecla B)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-        Baralhar
-      </button>
+      <div class="head-btns">
+        <button class="ghost" id="undoBtn" title="Anular a última marcação (tecla U)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+          Anular
+        </button>
+        <button class="ghost" id="shuffleBtn" title="Baralhar (tecla B)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          Baralhar
+        </button>
+      </div>
     </div>
 
     <div class="progress">
@@ -79,7 +85,6 @@
       <h2>Cartões a rever</h2>
       <ol class="review-list" id="reviewList"></ol>
     </div>
-    <p class="hint-box hidden" id="partialHint">Sabes todos os cartões desta revisão. Faz o baralho completo para ganhar o certificado.</p>
 
     <div class="downloads" id="downloads">
       <h2 id="dlTitle"></h2>
@@ -93,6 +98,10 @@
     <div class="end-actions">
       <button class="primary" id="restartBtn">Recomeçar</button>
       <button class="secondary" id="reviewOnlyBtn">Rever só estes</button>
+      <button class="ghost" id="undoSumBtn" title="Voltar ao último cartão e apagar a marcação (tecla U)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+        Anular último
+      </button>
     </div>
   </section>
 </main>

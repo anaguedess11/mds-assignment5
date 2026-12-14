@@ -10,7 +10,7 @@ description: "Task list for Flashcards de Estudo de MDS"
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/ui.md, quickstart.md
 
 **Tests**: Não foram pedidos testes automáticos na spec. A verificação é manual pelo
-[quickstart.md](./quickstart.md) (V1–V13), mais uma verificação da lógica da sessão na consola
+[quickstart.md](./quickstart.md) (V1–V17), mais uma verificação da lógica da sessão na consola
 (T007).
 
 ## Format: `[ID] [P?] [Story] Description`
@@ -89,6 +89,20 @@ description: "Task list for Flashcards de Estudo de MDS"
 - [X] T021 Percorrer quickstart V1–V13 no browser (desktop e 360 px) e corrigir o que falhar
 - [X] T022 Atualizar a telemetria com passos, retrabalho e defeitos
 
+## Phase 8: Iteração 2 (clarify de 2026-12-14)
+
+**Goal**: «Anular» a última marcação, certificado pelo ciclo de estudo e «Baralhar» nas rondas de
+revisão (FR-005, FR-007, FR-010, FR-013).
+**Independent Test**: quickstart V14–V17, e V1–V12 continuam a passar.
+
+- [X] T023 Em `session.js`, acrescentar `deck`, `history`, `baseKnown` e `known` à sessão; `createSession(total, indices, known)`; `mark` atualiza `history` e `known` (data-model.md)
+- [X] T024 Em `session.js`, implementar `undo` e mudar `shuffle` (repõe `known = baseKnown`) e `summary.certificate` (`review === 0 && known.length === deck`)
+- [X] T025 Verificar `session.js` na consola: anular sem marcas não faz nada; anular depois de 2 marcas volta 1 cartão; anular com a sessão terminada volta a 12/12; ciclo 9 Sei + revisão 3 Sei dá certificado; baralhar na revisão mantém o ciclo
+- [X] T026 [P] Em `index.html` e `styles.css`, botão «Anular» na sessão (tecla U) e no resumo; retirar a sugestão de fazer o baralho completo (contracts/ui.md)
+- [X] T027 Em `app.js`, ligar «Anular» (botão e tecla U, também a partir do resumo), passar o ciclo de estudo a «Rever só estes» e mostrar o certificado pela nova regra
+- [X] T028 Percorrer quickstart V14–V17 e repetir V1–V12 (regressão) no browser, desktop e 360 px
+- [X] T029 Atualizar a telemetria com a iteração 2
+
 ## Dependencies
 
 Setup (T001–T003) → Foundational (T004–T007) → US1 (T008–T012) → US2 (T013–T015) → US3 (T016) →
@@ -109,9 +123,9 @@ MVP = Phase 1–3 (estudar e marcar). Depois US2 (resumo), US3 (baralhar), US4 (
 | ≥ 8 cartões com frente e verso | FR-001 | T004, T008 |
 | Virar ao clicar | FR-003 | T008, T009, T012 |
 | Marcar "known"/"to review" | FR-004 | T010, T012 |
-| Baralhar | FR-005 | T005, T016 |
+| Baralhar | FR-005 | T005, T016, T024 |
 | Indicador de progresso | FR-006 | T011 |
-| Resumo final + restart | FR-007, FR-008 | T013, T014 |
+| Resumo final + restart | FR-007, FR-008, FR-013 | T013, T014, T026, T027 |
 | Visualmente atraente e responsivo | FR-011 | T003, T008, T020, T021 |
 
 ## Notas da implementação
@@ -122,3 +136,9 @@ MVP = Phase 1–3 (estudar e marcar). Depois US2 (resumo), US3 (baralhar), US4 (
   agile-1) não cabia no cartão de altura fixa. Corrigido em `styles.css`: as duas faces ficam na
   mesma célula de grelha e o cartão cresce até à face mais alta. Revalidado: nenhum transbordo a
   360 px nem a 640 px.
+- T025 (iteração 2): 12 verificações da lógica da sessão passaram (anular, ciclo de estudo,
+  baralhar na revisão, certificado pela nova regra, 50 baralhos sem repetidos).
+- T028 (iteração 2): V14–V17 passaram no browser, e V1–V12 continuam a passar (desktop, 360 px e
+  640 px, só teclado com Espaço/S/R/B/U). Escrever «u» no campo do nome não anula marcações.
+- T028: defeito encontrado: o certificado e o guia tinham 7,2 MB porque o logótipo (1626×1112 px)
+  entrava no PDF sem compressão. Corrigido em `pdf.js` (`addImage` com compressão): 87–90 KB.

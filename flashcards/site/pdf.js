@@ -63,7 +63,7 @@ async function studyPdf(cards, name) {
 
   doc.setFillColor(...PDF_RED);
   doc.rect(0, 0, W, 4, "F");
-  if (logo) doc.addImage(logo, "PNG", M, 12, 29, 19.8);
+  if (logo) doc.addImage(logo, "PNG", M, 12, 29, 19.8, "isec", "FAST"); // comprimido: sem isto o PDF tinha 7 MB
   y = 44;
   write("Guia de estudo", { size: 24, style: "bold", gap: 2 });
   write("Flashcards de Estudo · Metodologias de Desenvolvimento de Software", { size: 11, color: PDF_MUTED, gap: 6 });
@@ -106,7 +106,7 @@ async function certificatePdf(name, total, topics) {
   doc.rect(10, 10, W - 20, H - 20);
   doc.setLineWidth(0.4);
   doc.rect(14, 14, W - 28, H - 28);
-  if (logo) doc.addImage(logo, "PNG", CX - 19, 24, 38, 25.9);
+  if (logo) doc.addImage(logo, "PNG", CX - 19, 24, 38, 25.9, "isec", "FAST");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);

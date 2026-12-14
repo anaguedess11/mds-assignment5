@@ -28,6 +28,7 @@ function render() {
   $("front").setAttribute("aria-hidden", String(session.flipped));
   $("back").setAttribute("aria-hidden", String(!session.flipped));
 
+  $("undoBtn").disabled = session.history.length === 0;
   $("knowBtn").disabled = !session.flipped;
   $("reviewBtn").disabled = !session.flipped;
 
@@ -51,6 +52,18 @@ function doMark(kind) {
   if (!isFinished(session)) $("card").focus({ preventScroll: true });
 }
 
+// T027: «Anular» a última marcação (FR-013), na sessão ou a partir do resumo
+function doUndo() {
+  const src = isFinished(session) ? last : session;
+  if (!src || src.history.length === 0) return;
+  session = undo(src);
+  showScreen("session");
+  render();
+  const card = CARDS[currentCard(session)];
+  $("live").textContent = `Marcação anulada. Cartão ${session.index + 1}: ${card.front}`;
+  $("card").focus({ preventScroll: true });
+}
+
 function doShuffle() {
   session = shuffle(session);
   showScreen("session");
@@ -58,8 +71,8 @@ function doShuffle() {
   $("live").textContent = "Baralho baralhado. Cartão 1.";
 }
 
-function start(indices) {
-  session = createSession(CARDS.length, indices);
+function start(indices, known) {
+  session = createSession(CARDS.length, indices, known);
   showScreen("session");
   render();
   $("card").focus({ preventScroll: true });
@@ -87,7 +100,6 @@ function renderSummary() {
   });
 
   $("reviewOnlyBtn").classList.toggle("hidden", s.review === 0);
-  $("partialHint").classList.toggle("hidden", !(s.review === 0 && !session.full));
 
   // Contrato do botão PDF (contracts/ui.md)
   const showPdf = s.review > 0 || s.certificate;
@@ -145,15 +157,18 @@ $("knowBtn").addEventListener("click", () => doMark("know"));
 $("reviewBtn").addEventListener("click", () => doMark("review"));
 $("shuffleBtn").addEventListener("click", doShuffle);
 $("restartBtn").addEventListener("click", () => start());
-$("reviewOnlyBtn").addEventListener("click", () => start(summary(last).reviewCards));
+$("reviewOnlyBtn").addEventListener("click", () => start(summary(last).reviewCards, last.known)); // mantém o ciclo de estudo
+$("undoBtn").addEventListener("click", doUndo);
+$("undoSumBtn").addEventListener("click", doUndo);
 $("dlBtn").addEventListener("click", download);
 $("studentName").addEventListener("input", () => $("studentName").classList.remove("invalid"));
 
 // T012: atalhos (FR-012), ignorados em campos de texto
 document.addEventListener("keydown", (ev) => {
   if (ev.target.closest("input, textarea") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if ($("session").classList.contains("hidden")) return;
   const k = ev.key.toLowerCase();
+  if (k === "u") return doUndo(); // também no resumo
+  if ($("session").classList.contains("hidden")) return;
   if (k === "s") doMark("know");
   else if (k === "r") doMark("review");
   else if (k === "b") doShuffle();
