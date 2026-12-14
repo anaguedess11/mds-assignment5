@@ -768,7 +768,7 @@ async function studyPdf(name) {
   // Capa / cabeçalho
   doc.setFillColor(...RED);
   doc.rect(0, 0, W, 4, "F");
-  if (logo) doc.addImage(logo, "PNG", M, 12, 29, 19.8);
+  if (logo) doc.addImage(logo, "PNG", M, 12, 29, 19.8, "isec", "FAST");
   y = 44;
   write("Guia de estudo", { size: 24, style: "bold", gap: 2 });
   write("Quiz Relâmpago · Metodologias de Desenvolvimento de Software", { size: 11, color: MUTED, gap: 6 });
@@ -821,7 +821,7 @@ async function certificatePdf(name) {
   doc.setLineWidth(0.4);
   doc.rect(14, 14, W - 28, H - 28);
 
-  if (logo) doc.addImage(logo, "PNG", CX - 19, 24, 38, 25.9);
+  if (logo) doc.addImage(logo, "PNG", CX - 19, 24, 38, 25.9, "isec", "FAST");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
