@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards de Estudo · ISEC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="brandbar">
+  <svg class="arch" viewBox="0 0 494 458" aria-label="Símbolo do ISEC" role="img">
+    <path d="M0 458V247C0 110.6 110.6 0 247 0s247 110.6 247 247v211H353V247c0-58.5-47.5-106-106-106S141 188.5 141 247v211H0z"/>
+  </svg>
+  <div class="brand">
+    <strong>ISEC</strong>
+    <span>Politécnico de Coimbra · MDS</span>
+  </div>
+</header>
+
+<main class="app">
+  <!-- Ecrã 1: Sessão (contracts/ui.md) -->
+  <section id="session" class="screen">
+    <div class="session-head">
+      <div>
+        <span class="eyebrow">Flashcards de Estudo</span>
+        <h1 id="sessionTitle">Metodologias de Desenvolvimento de Software</h1>
+      </div>
+      <button class="ghost" id="shuffleBtn" title="Baralhar (tecla B)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        Baralhar
+      </button>
+    </div>
+
+    <div class="progress">
+      <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      <span id="progressText" class="progress-text">1/12</span>
+    </div>
+
+    <div class="stage">
+      <button class="card" id="card" aria-pressed="false" aria-describedby="cardHint">
+        <span class="face front" id="front">
+          <span class="topic" id="frontTopic"></span>
+          <span class="front-text" id="frontText"></span>
+          <span class="tap" id="cardHint">Clica ou carrega em Espaço para virar</span>
+        </span>
+        <span class="face back" id="back" aria-hidden="true">
+          <span class="topic" id="backTopic"></span>
+          <span class="back-text" id="backText"></span>
+          <span class="source" id="backSource"></span>
+        </span>
+      </button>
+    </div>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+
+    <div class="actions">
+      <button class="mark review" id="reviewBtn" disabled>
+        <span class="k" aria-hidden="true">R</span> Rever
+      </button>
+      <button class="mark know" id="knowBtn" disabled>
+        <span class="k" aria-hidden="true">S</span> Sei
+      </button>
+    </div>
+    <p class="counters"><span class="dot know"></span>Sei: <b id="knowCount">0</b> <span class="sep">·</span> <span class="dot review"></span>Rever: <b id="reviewCount">0</b></p>
+  </section>
+
+  <!-- Ecrã 2: Resumo (contracts/ui.md) -->
+  <section id="summary" class="screen hidden">
+    <span class="eyebrow">Fim da sessão</span>
+    <h1 id="summaryTitle">Resumo</h1>
+    <div class="totals">
+      <div class="total know"><b id="sumKnow">0</b><span>Sei</span></div>
+      <div class="total review"><b id="sumReview">0</b><span>Rever</span></div>
+    </div>
+
+    <div id="reviewBlock">
+      <h2>Cartões a rever</h2>
+      <ol class="review-list" id="reviewList"></ol>
+    </div>
+    <p class="hint-box hidden" id="partialHint">Sabes todos os cartões desta revisão. Faz o baralho completo para ganhar o certificado.</p>
+
+    <div class="downloads" id="downloads">
+      <h2 id="dlTitle"></h2>
+      <p id="dlText"></p>
+      <label for="studentName">O teu nome</label>
+      <input id="studentName" type="text" maxlength="60" placeholder="Ex.: Maria Silva" autocomplete="name">
+      <button class="secondary" id="dlBtn"></button>
+      <p class="error hidden" id="dlError" role="alert"></p>
+    </div>
+
+    <div class="end-actions">
+      <button class="primary" id="restartBtn">Recomeçar</button>
+      <button class="secondary" id="reviewOnlyBtn">Rever só estes</button>
+    </div>
+  </section>
+</main>
+
+<footer>Instituto Superior de Engenharia de Coimbra · Grupo 3 · P2</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="cards.js"></script>
+<script src="session.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
