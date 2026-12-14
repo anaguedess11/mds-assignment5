@@ -3,142 +3,460 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz Relâmpago</title>
+<title>Quiz Relâmpago · ISEC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4efe6;
+    --isec: #9e0b0f;
+    --isec-deep: #6e0709;
+    --isec-soft: #f6e4e2;
+    --bg: #faf6f1;
+    --bg-glow: #f3e3dc;
     --card: #ffffff;
-    --ink: #2b2620;
-    --muted: #7a6f63;
-    --accent: #c06a3a;
-    --ok: #2f8f5b;
+    --ink: #24181a;
+    --muted: #7c6a67;
+    --line: #ecdcd6;
+    --ok: #1f7a52;
+    --ok-soft: #e3f3eb;
     --bad: #c0392b;
-    --line: #e3d9cb;
+    --bad-soft: #fbe8e5;
+    --shadow: 0 24px 60px -20px rgba(110, 7, 9, .28), 0 2px 6px rgba(36, 24, 26, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --isec: #e0484c;
+      --isec-deep: #ff7a7d;
+      --isec-soft: #3a1c1e;
+      --bg: #161012;
+      --bg-glow: #2a1416;
+      --card: #211719;
+      --ink: #f6ecea;
+      --muted: #b3a09d;
+      --line: #3a2b2d;
+      --ok: #4cc38a;
+      --ok-soft: #173326;
+      --bad: #ff6b5e;
+      --bad-soft: #3a1d1a;
+      --shadow: 0 24px 60px -20px rgba(0, 0, 0, .6);
+    }
   }
   * { box-sizing: border-box; }
+  html, body { margin: 0; }
   body {
-    margin: 0;
     min-height: 100vh;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--ink);
+    background:
+      radial-gradient(900px 500px at 85% -10%, var(--bg-glow), transparent 60%),
+      radial-gradient(700px 400px at -10% 110%, var(--bg-glow), transparent 60%),
+      var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 32px;
+  }
+
+  /* Cabeçalho com o símbolo do ISEC */
+  header {
+    width: 100%;
+    max-width: 640px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 16px;
+    gap: 12px;
+    margin-bottom: 18px;
   }
+  .arch { width: 30px; height: 30px; flex: none; }
+  .arch path { fill: var(--isec); }
+  .brand { line-height: 1.15; }
+  .brand strong { display: block; font-size: .95rem; letter-spacing: .02em; }
+  .brand span { font-size: .78rem; color: var(--muted); }
+  .streak {
+    margin-left: auto;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--isec);
+    background: var(--isec-soft);
+    padding: 6px 12px;
+    border-radius: 99px;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity .25s, transform .25s;
+  }
+  .streak.on { opacity: 1; transform: none; }
+
   .app {
     width: 100%;
-    max-width: 560px;
+    max-width: 640px;
     background: var(--card);
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(60, 40, 20, .12);
-    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
   }
-  h1 { margin: 0 0 6px; font-size: 1.6rem; }
-  .sub { color: var(--muted); margin: 0 0 22px; }
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: 600;
-    color: var(--muted);
+  .app::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--isec-deep), var(--isec), #d9674a);
+  }
+
+  /* Ecrã inicial */
+  .eyebrow {
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--isec);
     margin-bottom: 10px;
   }
-  .timer { font-variant-numeric: tabular-nums; }
-  .timer.low { color: var(--bad); }
-  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
-  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
-  .question { font-size: 1.2rem; margin: 0 0 18px; line-height: 1.4; }
+  h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.1; letter-spacing: -.02em; }
+  .lead { color: var(--muted); margin: 0 0 24px; line-height: 1.55; }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 26px; padding: 0; list-style: none; }
+  .rules li {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .rules b { display: block; font-size: 1.4rem; color: var(--isec); }
+  .rules small { color: var(--muted); font-size: .78rem; }
+
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--isec);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -10px var(--isec);
+    transition: transform .15s, filter .15s;
+  }
+  .primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .primary:focus-visible, .opt:focus-visible { outline: 3px solid var(--isec); outline-offset: 3px; }
+  .hint { color: var(--muted); font-size: .8rem; margin-left: 12px; }
+
+  /* Topo do jogo: progresso + temporizador */
+  .top { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+  .dots { display: flex; gap: 6px; flex: 1; }
+  .dots i {
+    flex: 1;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--line);
+    transition: background .3s, transform .3s;
+  }
+  .dots i.now { background: var(--isec); transform: scaleY(1.35); }
+  .dots i.ok { background: var(--ok); }
+  .dots i.bad { background: var(--bad); }
+  .count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 38px; text-align: right; }
+
+  .ring { position: relative; width: 52px; height: 52px; flex: none; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 5; }
+  .ring .track { stroke: var(--line); }
+  .ring .arc { stroke: var(--isec); stroke-linecap: round; transition: stroke .3s; }
+  .ring.low .arc { stroke: var(--bad); }
+  .ring span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: .95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring.low span { color: var(--bad); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.12); } }
+
+  .question { font-size: clamp(1.15rem, 3.4vw, 1.4rem); font-weight: 700; line-height: 1.35; margin: 0 0 20px; letter-spacing: -.01em; }
+
   .options { display: grid; gap: 10px; }
-  .options button {
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
     text-align: left;
     padding: 14px 16px;
     border: 2px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
-    font-size: 1rem;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
     cursor: pointer;
-    transition: border-color .15s, background .15s;
+    transition: border-color .15s, background .15s, transform .15s;
   }
-  .options button:hover:not(:disabled) { border-color: var(--accent); }
-  .options button.correct { border-color: var(--ok); background: #e7f5ec; }
-  .options button.wrong { border-color: var(--bad); background: #fbe9e7; }
-  .options button:disabled { cursor: default; }
-  .feedback { min-height: 28px; margin: 16px 0 0; font-weight: 600; }
-  .feedback.ok { color: var(--ok); }
-  .feedback.bad { color: var(--bad); }
-  .primary {
-    margin-top: 16px;
-    padding: 12px 20px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
+  .opt:hover:not(:disabled) { border-color: var(--isec); transform: translateX(3px); }
+  .opt .key {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: .85rem;
+    background: var(--isec-soft);
+    color: var(--isec);
   }
-  .primary:hover { filter: brightness(1.05); }
-  .score { font-size: 3rem; font-weight: 700; color: var(--accent); margin: 10px 0; }
-  .hidden { display: none; }
-  @media (max-width: 480px) {
-    .app { padding: 20px; }
-    .question { font-size: 1.05rem; }
+  .opt:disabled { cursor: default; }
+  .opt.dim { opacity: .5; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+  .opt.correct .key { background: var(--ok); color: #fff; }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-soft); animation: shake .35s; }
+  .opt.wrong .key { background: var(--bad); color: #fff; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  /* Explicação por baixo da pergunta */
+  .explain { margin-top: 18px; display: grid; gap: 10px; }
+  .note {
+    border-radius: 14px;
+    padding: 14px 16px;
+    line-height: 1.5;
+    font-size: .95rem;
+    border-left: 4px solid;
+    animation: rise .3s ease-out both;
+  }
+  .note b { display: block; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+  .note.ok { background: var(--ok-soft); border-color: var(--ok); }
+  .note.ok b { color: var(--ok); }
+  .note.bad { background: var(--bad-soft); border-color: var(--bad); }
+  .note.bad b { color: var(--bad); }
+  .note:nth-child(2) { animation-delay: .08s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+  .actions { display: flex; align-items: center; margin-top: 20px; }
+
+  /* Ecrã final */
+  .result { display: flex; align-items: center; gap: 24px; margin: 8px 0 22px; }
+  .big-ring { position: relative; width: 120px; height: 120px; flex: none; }
+  .big-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .big-ring circle { fill: none; stroke-width: 10; }
+  .big-ring .track { stroke: var(--line); }
+  .big-ring .arc { stroke: var(--isec); stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .big-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.7rem; font-weight: 800; }
+  .verdict { margin: 0 0 6px; font-size: 1.3rem; }
+  .review { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 8px; }
+  .review li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: .9rem;
+    line-height: 1.4;
+  }
+  .review .mark { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .8rem; }
+  .review .mark.ok { background: var(--ok); }
+  .review .mark.bad { background: var(--bad); }
+  .review small { display: block; color: var(--muted); margin-top: 2px; }
+
+  footer { margin-top: 18px; color: var(--muted); font-size: .78rem; text-align: center; }
+
+  .hidden { display: none !important; }
+  .screen { animation: rise .35s ease-out both; }
+
+  @media (max-width: 520px) {
+    .app { padding: 24px 18px; border-radius: 20px; }
+    .rules { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .rules li { padding: 10px 6px; }
+    .result { flex-direction: column; text-align: center; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
+<header>
+  <svg class="arch" viewBox="0 0 494 458" aria-label="Símbolo do ISEC" role="img">
+    <path d="M0 458V247C0 110.6 110.6 0 247 0s247 110.6 247 247v211H353V247c0-58.5-47.5-106-106-106S141 188.5 141 247v211H0z"/>
+  </svg>
+  <div class="brand">
+    <strong>ISEC</strong>
+    <span>Politécnico de Coimbra · MDS</span>
+  </div>
+  <div class="streak" id="streak" aria-live="polite"></div>
+</header>
+
 <main class="app">
-  <section id="start">
+  <section id="start" class="screen">
+    <span class="eyebrow">Metodologias de Desenvolvimento de Software</span>
     <h1>Quiz Relâmpago</h1>
-    <p class="sub">Metodologias de desenvolvimento de software. 15 segundos por pergunta.</p>
-    <button class="primary" id="startBtn">Começar</button>
+    <p class="lead">Scrum, Kanban, Lei de Little e Design Thinking. Depois de cada resposta vês porque é que a tua escolha estava errada e porque é que a certa é a certa.</p>
+    <ul class="rules">
+      <li><b>8</b><small>perguntas</small></li>
+      <li><b>15s</b><small>por pergunta</small></li>
+      <li><b>A–D</b><small>teclado</small></li>
+    </ul>
+    <button class="primary" id="startBtn">Começar <span aria-hidden="true">→</span></button>
   </section>
 
   <section id="game" class="hidden">
     <div class="top">
-      <span id="progress">1/8</span>
-      <span class="timer" id="timer">15s</span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <span class="count" id="count">1/8</span>
+      <div class="ring" id="ring" role="timer" aria-label="Tempo restante">
+        <svg viewBox="0 0 52 52"><circle class="track" cx="26" cy="26" r="22"/><circle class="arc" id="arc" cx="26" cy="26" r="22"/></svg>
+        <span id="secs">15</span>
+      </div>
     </div>
-    <div class="bar"><div id="barFill"></div></div>
-    <p class="question" id="question"></p>
-    <div class="options" id="options"></div>
-    <p class="feedback" id="feedback"></p>
-    <button class="primary hidden" id="nextBtn">Seguinte</button>
+    <div id="card" class="screen">
+      <p class="question" id="question"></p>
+      <div class="options" id="options"></div>
+      <div class="explain" id="explain" aria-live="polite"></div>
+      <div class="actions">
+        <button class="primary hidden" id="nextBtn">Seguinte <span aria-hidden="true">→</span></button>
+        <span class="hint hidden" id="enterHint">ou carrega em Enter</span>
+      </div>
+    </div>
   </section>
 
-  <section id="end" class="hidden">
-    <h1>Fim do quiz</h1>
-    <div class="score" id="score"></div>
-    <p class="sub" id="scoreText"></p>
-    <button class="primary" id="restartBtn">Recomeçar</button>
+  <section id="end" class="hidden screen">
+    <span class="eyebrow">Resultado</span>
+    <div class="result">
+      <div class="big-ring">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="arc" id="bigArc" cx="60" cy="60" r="50"/></svg>
+        <span id="score">0/8</span>
+      </div>
+      <div>
+        <h2 class="verdict" id="verdict"></h2>
+        <p class="lead" id="scoreText" style="margin:0"></p>
+      </div>
+    </div>
+    <ul class="review" id="review"></ul>
+    <button class="primary" id="restartBtn">Recomeçar <span aria-hidden="true">↻</span></button>
   </section>
 </main>
 
+<footer>Instituto Superior de Engenharia de Coimbra · Grupo 3 · P2</footer>
+
 <script>
+// Cada opção tem a sua explicação: porque está certa ou porque está errada.
 const QUESTIONS = [
-  { q: "Qual é a duração máxima de um Sprint em Scrum?", o: ["Uma semana", "Duas semanas", "Um mês", "Três meses"], a: 2 },
-  { q: "Quem é responsável por maximizar o valor do produto em Scrum?", o: ["Scrum Master", "Product Owner", "Developers", "Cliente"], a: 1 },
-  { q: "Em Kanban, o que limita um limite de WIP?", o: ["O número de pessoas", "O número de itens em curso", "O número de horas", "O número de Sprints"], a: 1 },
-  { q: "Segundo a Lei de Little, o tempo médio de ciclo é igual a…", o: ["WIP × Throughput", "WIP / Throughput", "Throughput / WIP", "WIP + Throughput"], a: 1 },
-  { q: "Qual destes NÃO é um evento do Scrum?", o: ["Sprint Review", "Daily Scrum", "Retrospective", "Release Party"], a: 3 },
-  { q: "O que mostra um Cumulative Flow Diagram (CFD)?", o: ["O custo do projeto", "Os itens em cada estado ao longo do tempo", "As horas de cada pessoa", "Os defeitos por módulo"], a: 1 },
-  { q: "Qual é a primeira fase do Design Thinking?", o: ["Prototype", "Ideate", "Empathize", "Test"], a: 2 },
-  { q: "No Manifesto Ágil, valoriza-se mais…", o: ["Processos e ferramentas", "Documentação extensa", "Software a funcionar", "Seguir um plano"], a: 2 }
+  {
+    q: "Qual é a duração máxima de um Sprint em Scrum?",
+    o: ["Uma semana", "Duas semanas", "Um mês", "Três meses"],
+    a: 2,
+    e: [
+      "Uma semana é uma duração possível e até comum, mas não é o máximo.",
+      "Duas semanas é a duração mais usada na prática, mas o Scrum Guide permite Sprints mais longos.",
+      "O Scrum Guide 2020 define Sprints de duração fixa de um mês ou menos, para manter a inspeção e a adaptação frequentes.",
+      "Três meses ultrapassa o limite. Sprints tão longos aumentam o risco e atrasam o feedback."
+    ]
+  },
+  {
+    q: "Quem é responsável por maximizar o valor do produto em Scrum?",
+    o: ["Scrum Master", "Product Owner", "Developers", "Cliente"],
+    a: 1,
+    e: [
+      "O Scrum Master é responsável pela eficácia da equipa Scrum, não pelo valor do produto.",
+      "O Product Owner é responsável por maximizar o valor do produto, gerindo e ordenando o Product Backlog.",
+      "Os Developers criam o Increment em cada Sprint, mas não decidem o que traz mais valor.",
+      "O cliente é um stakeholder: dá feedback, mas não é um dos papéis do Scrum."
+    ]
+  },
+  {
+    q: "Em Kanban, o que é que um limite de WIP limita?",
+    o: ["O número de pessoas", "O número de itens em curso", "O número de horas", "O número de Sprints"],
+    a: 1,
+    e: [
+      "O WIP não limita pessoas: os limites aplicam-se aos itens de trabalho.",
+      "WIP significa Work in Progress: o limite controla quantos itens podem estar em curso ao mesmo tempo, o que melhora o fluxo.",
+      "O Kanban não limita horas; limita o trabalho que está a decorrer.",
+      "O Kanban não tem Sprints, por isso não faz sentido limitá-los."
+    ]
+  },
+  {
+    q: "Segundo a Lei de Little, o tempo médio de ciclo é igual a…",
+    o: ["WIP × Throughput", "WIP ÷ Throughput", "Throughput ÷ WIP", "WIP + Throughput"],
+    a: 1,
+    e: [
+      "Multiplicar dá um valor que não tem significado de tempo.",
+      "Cycle time = WIP ÷ Throughput. Ex.: 10 itens em curso e 2 entregues por dia dão 5 dias, em média, por item.",
+      "Throughput ÷ WIP está invertido: dá a frequência, não o tempo.",
+      "Somar itens com itens por dia não dá uma medida de tempo."
+    ]
+  },
+  {
+    q: "Qual destes NÃO é um evento do Scrum?",
+    o: ["Sprint Review", "Daily Scrum", "Sprint Retrospective", "Release Party"],
+    a: 3,
+    e: [
+      "A Sprint Review é um evento do Scrum: inspeciona o Increment com os stakeholders.",
+      "O Daily Scrum é um evento do Scrum: 15 minutos para inspecionar o progresso rumo ao Sprint Goal.",
+      "A Sprint Retrospective é um evento do Scrum: a equipa planeia como melhorar a forma de trabalhar.",
+      "Os eventos do Scrum são o Sprint, o Sprint Planning, o Daily Scrum, a Sprint Review e a Sprint Retrospective. Não existe uma «Release Party»."
+    ]
+  },
+  {
+    q: "O que mostra um Cumulative Flow Diagram (CFD)?",
+    o: ["O custo do projeto", "Os itens em cada estado ao longo do tempo", "As horas de cada pessoa", "Os defeitos por módulo"],
+    a: 1,
+    e: [
+      "O CFD não tem dados financeiros.",
+      "O CFD empilha, dia a dia, quantos itens estão em cada estado. Uma banda a alargar indica acumulação de trabalho, ou seja, um estrangulamento.",
+      "As horas por pessoa estão numa folha de horas, não num CFD.",
+      "Os defeitos por módulo estão num relatório de qualidade, não no diagrama de fluxo."
+    ]
+  },
+  {
+    q: "Qual é a primeira fase do Design Thinking?",
+    o: ["Prototype", "Ideate", "Empathize", "Test"],
+    a: 2,
+    e: [
+      "Prototype é a quarta fase: só se prototipa depois de definir o problema e gerar ideias.",
+      "Ideate é a terceira fase: gera ideias para um problema que já foi definido.",
+      "O Design Thinking começa por Empathize: perceber as pessoas e as suas necessidades antes de definir o problema.",
+      "Test é a última fase: valida os protótipos com os utilizadores."
+    ]
+  },
+  {
+    q: "No Manifesto Ágil, valoriza-se mais…",
+    o: ["Processos e ferramentas", "Documentação extensa", "Software a funcionar", "Seguir um plano"],
+    a: 2,
+    e: [
+      "O Manifesto valoriza mais os indivíduos e interações do que os processos e ferramentas.",
+      "O Manifesto valoriza mais o software a funcionar do que a documentação extensa.",
+      "«Software a funcionar mais do que documentação abrangente» é um dos quatro valores do Manifesto Ágil.",
+      "O Manifesto valoriza mais responder à mudança do que seguir um plano."
+    ]
+  }
 ];
 const TIME = 15;
+const LETTERS = ["A", "B", "C", "D"];
+const R_SMALL = 2 * Math.PI * 22;
+const R_BIG = 2 * Math.PI * 50;
 
 const $ = (id) => document.getElementById(id);
-let index = 0, correct = 0, left = TIME, timerId = null, answered = false;
+let index, correct, streak, answers, deadline, raf, answered;
 
-function show(section) {
-  ["start", "game", "end"].forEach((s) => $(s).classList.toggle("hidden", s !== section));
+function show(id) {
+  ["start", "game", "end"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
 }
 
 function start() {
   index = 0;
   correct = 0;
+  streak = 0;
+  answers = [];
+  updateStreak();
+  $("dots").innerHTML = QUESTIONS.map(() => "<i></i>").join("");
   show("game");
   render();
 }
@@ -146,64 +464,97 @@ function start() {
 function render() {
   const item = QUESTIONS[index];
   answered = false;
-  $("progress").textContent = `${index + 1}/${QUESTIONS.length}`;
-  $("barFill").style.width = `${(index / QUESTIONS.length) * 100}%`;
+  $("count").textContent = `${index + 1}/${QUESTIONS.length}`;
+  [...$("dots").children].forEach((d, i) => d.classList.toggle("now", i === index));
   $("question").textContent = item.q;
-  $("feedback").textContent = "";
-  $("feedback").className = "feedback";
+  $("explain").innerHTML = "";
   $("nextBtn").classList.add("hidden");
-  const box = $("options");
-  box.innerHTML = "";
+  $("enterHint").classList.add("hidden");
+  const card = $("card");
+  card.classList.remove("screen");
+  void card.offsetWidth;
+  card.classList.add("screen");
+  $("options").innerHTML = "";
   item.o.forEach((text, i) => {
     const b = document.createElement("button");
-    b.textContent = text;
+    b.className = "opt";
+    b.innerHTML = `<span class="key">${LETTERS[i]}</span><span></span>`;
+    b.lastChild.textContent = text;
     b.onclick = () => answer(i);
-    box.appendChild(b);
+    $("options").appendChild(b);
   });
   startTimer();
 }
 
 function startTimer() {
-  clearInterval(timerId);
-  left = TIME;
-  updateTimer();
-  timerId = setInterval(() => {
-    left--;
-    updateTimer();
-    if (left <= 0) answer(-1);
-  }, 1000);
+  cancelAnimationFrame(raf);
+  deadline = performance.now() + TIME * 1000;
+  $("arc").style.strokeDasharray = R_SMALL;
+  const tick = (now) => {
+    const left = Math.max(0, deadline - now);
+    const secs = Math.ceil(left / 1000);
+    $("secs").textContent = secs;
+    $("arc").style.strokeDashoffset = R_SMALL * (1 - left / (TIME * 1000));
+    $("ring").classList.toggle("low", secs <= 5);
+    if (left <= 0) return answer(-1);
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
 }
 
-function updateTimer() {
-  $("timer").textContent = `${left}s`;
-  $("timer").classList.toggle("low", left <= 5);
+function note(kind, title, text) {
+  const div = document.createElement("div");
+  div.className = `note ${kind}`;
+  div.innerHTML = `<b></b><span></span>`;
+  div.firstChild.textContent = title;
+  div.lastChild.textContent = text;
+  $("explain").appendChild(div);
 }
 
 function answer(choice) {
   if (answered) return;
   answered = true;
-  clearInterval(timerId);
+  cancelAnimationFrame(raf);
+  $("ring").classList.remove("low");
   const item = QUESTIONS[index];
-  const buttons = $("options").querySelectorAll("button");
-  buttons.forEach((b, i) => {
+  const ok = choice === item.a;
+  answers.push(choice);
+
+  [...$("options").children].forEach((b, i) => {
     b.disabled = true;
     if (i === item.a) b.classList.add("correct");
     else if (i === choice) b.classList.add("wrong");
+    else b.classList.add("dim");
   });
-  if (choice === item.a) {
+
+  if (ok) {
     correct++;
-    $("feedback").textContent = "Certo!";
-    $("feedback").className = "feedback ok";
-  } else if (choice === -1) {
-    $("feedback").textContent = "Tempo esgotado! Conta como errada.";
-    $("feedback").className = "feedback bad";
+    streak++;
+    note("ok", "Certo!", item.e[item.a]);
   } else {
-    $("feedback").textContent = "Errado.";
-    $("feedback").className = "feedback bad";
+    streak = 0;
+    if (choice === -1) {
+      note("bad", "Tempo esgotado: conta como errada", "Não respondeste a tempo.");
+    } else {
+      note("bad", `Porque «${item.o[choice]}» está errada`, item.e[choice]);
+    }
+    note("ok", `Porque «${item.o[item.a]}» é a certa`, item.e[item.a]);
   }
-  $("barFill").style.width = `${((index + 1) / QUESTIONS.length) * 100}%`;
-  $("nextBtn").textContent = index === QUESTIONS.length - 1 ? "Ver resultado" : "Seguinte";
+  updateStreak();
+
+  const dot = $("dots").children[index];
+  dot.classList.remove("now");
+  dot.classList.add(ok ? "ok" : "bad");
+
+  $("nextBtn").innerHTML = index === QUESTIONS.length - 1 ? "Ver resultado <span aria-hidden=\"true\">→</span>" : "Seguinte <span aria-hidden=\"true\">→</span>";
   $("nextBtn").classList.remove("hidden");
+  $("enterHint").classList.remove("hidden");
+  $("nextBtn").focus({ preventScroll: true });
+}
+
+function updateStreak() {
+  $("streak").textContent = `${streak} seguidas`;
+  $("streak").classList.toggle("on", streak >= 2);
 }
 
 function next() {
@@ -214,9 +565,39 @@ function next() {
 
 function finish() {
   show("end");
-  $("score").textContent = `${correct}/${QUESTIONS.length}`;
-  $("scoreText").textContent = `Acertaste ${correct} de ${QUESTIONS.length} perguntas.`;
+  $("streak").classList.remove("on");
+  const total = QUESTIONS.length;
+  $("score").textContent = `${correct}/${total}`;
+  const arc = $("bigArc");
+  arc.style.strokeDasharray = R_BIG;
+  arc.style.strokeDashoffset = R_BIG;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    arc.style.strokeDashoffset = R_BIG * (1 - correct / total);
+  }));
+  const pct = correct / total;
+  $("verdict").textContent = pct === 1 ? "Perfeito!" : pct >= .75 ? "Muito bem!" : pct >= .5 ? "Bom trabalho" : "Vale a pena rever";
+  $("scoreText").textContent = `Acertaste ${correct} de ${total} perguntas. Revê as respostas abaixo.`;
+  $("review").innerHTML = "";
+  QUESTIONS.forEach((item, i) => {
+    const got = answers[i] === item.a;
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="mark ${got ? "ok" : "bad"}">${got ? "✓" : "✗"}</span><div><span></span><small></small></div>`;
+    li.querySelector("span:not(.mark)").textContent = item.q;
+    li.querySelector("small").textContent = got
+      ? `Resposta: ${item.o[item.a]}`
+      : `${answers[i] === -1 ? "Sem resposta" : "Respondeste: " + item.o[answers[i]]} · Certa: ${item.o[item.a]}`;
+    $("review").appendChild(li);
+  });
+  $("restartBtn").focus({ preventScroll: true });
 }
+
+document.addEventListener("keydown", (ev) => {
+  if ($("game").classList.contains("hidden")) return;
+  const k = ev.key.toUpperCase();
+  const i = LETTERS.indexOf(k) >= 0 ? LETTERS.indexOf(k) : "1234".indexOf(ev.key);
+  if (!answered && i >= 0 && i < QUESTIONS[index].o.length) answer(i);
+  else if (answered && ev.key === "Enter" && document.activeElement !== $("nextBtn")) next();
+});
 
 $("startBtn").onclick = start;
 $("nextBtn").onclick = next;
