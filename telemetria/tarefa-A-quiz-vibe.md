@@ -3,6 +3,9 @@
 Início: 14/12/2026 13:20
 Fim: 14/12/2026 13:47 (duração: 27 min)
 
+## Preparação (07/12/2026, ~1 h, Ana e Pedro)
+Comum às duas tarefas: leitura do enunciado (incluindo a regra do mesmo agente de IA), escolha do Spec Kit para a Tarefa B, ordem das tarefas e divisão do trabalho, e publicação no Netlify. Detalhe em `tarefa-B-flashcards-spec.md`.
+
 ## Prompts
 
 | # | Hora | Prompt (resumo) | Resultado | Retrabalho? | Defeito encontrado? |
