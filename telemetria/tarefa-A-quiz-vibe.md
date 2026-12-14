@@ -1,7 +1,7 @@
 # Telemetria · Tarefa A (Quiz Relâmpago) · Vibe Coding
 
 Início: 14/12/2026 13:20
-Fim: 
+Fim: 14/12/2026 13:47 (duração: 27 min)
 
 ## Prompts
 
@@ -17,6 +17,12 @@ Fim:
 
 ## Defeitos
 - Prompt 3: título do certificado descentrado (o espaçamento entre letras não entra no cálculo do centro). Encontrado no teste, corrigido.
+
+## Resumo
+- Prompts: 3 pedidos da equipa (+ 1 correção feita durante o teste)
+- Retrabalho: 2 episódios
+- Defeitos: 1 (encontrado e corrigido antes de a equipa ver)
+- Pedido final da equipa: "está perfeito"
 
 ## Esforço / frustração (1 a 5)
 Ana: 
