@@ -1,7 +1,7 @@
 # Telemetria · Tarefa B (Flashcards de Estudo) · Spec-Driven (GitHub Spec Kit)
 
 Início: 14/12/2026 13:48
-Fim: 
+Fim: 14/12/2026 14:07 (duração: 19 min, incluindo o teste da equipa até ao "flashcards feito")
 
 Ferramenta: GitHub Spec Kit (specify-cli, commit 425e9b1), integração com o mesmo agente de IA da tarefa A.
 Fluxo: constitution → specify → plan → tasks → implement (cada passo num commit).
@@ -24,6 +24,12 @@ Fluxo: constitution → specify → plan → tasks → implement (cada passo num
 ## Defeitos
 - V11: verso de 5 cartões cortado em ecrãs de 360 px. Encontrado pelo cenário de validação do quickstart, antes de a equipa ver. Corrigido.
 - Evitado: o título descentrado do certificado (defeito da Tarefa A) ficou registado em research/tasks (T018) e não se repetiu.
+
+## Resumo
+- Pedidos da equipa: 2 ("sim podes instalar", "aprovo") + aceitação final ("flashcards feito")
+- Artefactos: constitution, spec, checklist, plan, research, data-model, contracts/ui, quickstart, tasks (todos versionados, 1 commit por fase)
+- Retrabalho: 1 episódio
+- Defeitos: 1 (encontrado pelo quickstart e corrigido antes de a equipa ver)
 
 ## Esforço / frustração (1 a 5)
 Ana: 
