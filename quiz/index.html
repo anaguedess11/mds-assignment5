@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Relâmpago</title>
+<style>
+  :root {
+    --bg: #f4efe6;
+    --card: #ffffff;
+    --ink: #2b2620;
+    --muted: #7a6f63;
+    --accent: #c06a3a;
+    --ok: #2f8f5b;
+    --bad: #c0392b;
+    --line: #e3d9cb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .app {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(60, 40, 20, .12);
+    padding: 28px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .timer { font-variant-numeric: tabular-nums; }
+  .timer.low { color: var(--bad); }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .question { font-size: 1.2rem; margin: 0 0 18px; line-height: 1.4; }
+  .options { display: grid; gap: 10px; }
+  .options button {
+    text-align: left;
+    padding: 14px 16px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .options button:hover:not(:disabled) { border-color: var(--accent); }
+  .options button.correct { border-color: var(--ok); background: #e7f5ec; }
+  .options button.wrong { border-color: var(--bad); background: #fbe9e7; }
+  .options button:disabled { cursor: default; }
+  .feedback { min-height: 28px; margin: 16px 0 0; font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.bad { color: var(--bad); }
+  .primary {
+    margin-top: 16px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .primary:hover { filter: brightness(1.05); }
+  .score { font-size: 3rem; font-weight: 700; color: var(--accent); margin: 10px 0; }
+  .hidden { display: none; }
+  @media (max-width: 480px) {
+    .app { padding: 20px; }
+    .question { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="start">
+    <h1>Quiz Relâmpago</h1>
+    <p class="sub">Metodologias de desenvolvimento de software. 15 segundos por pergunta.</p>
+    <button class="primary" id="startBtn">Começar</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="top">
+      <span id="progress">1/8</span>
+      <span class="timer" id="timer">15s</span>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <p class="question" id="question"></p>
+    <div class="options" id="options"></div>
+    <p class="feedback" id="feedback"></p>
+    <button class="primary hidden" id="nextBtn">Seguinte</button>
+  </section>
+
+  <section id="end" class="hidden">
+    <h1>Fim do quiz</h1>
+    <div class="score" id="score"></div>
+    <p class="sub" id="scoreText"></p>
+    <button class="primary" id="restartBtn">Recomeçar</button>
+  </section>
+</main>
+
+<script>
+const QUESTIONS = [
+  { q: "Qual é a duração máxima de um Sprint em Scrum?", o: ["Uma semana", "Duas semanas", "Um mês", "Três meses"], a: 2 },
+  { q: "Quem é responsável por maximizar o valor do produto em Scrum?", o: ["Scrum Master", "Product Owner", "Developers", "Cliente"], a: 1 },
+  { q: "Em Kanban, o que limita um limite de WIP?", o: ["O número de pessoas", "O número de itens em curso", "O número de horas", "O número de Sprints"], a: 1 },
+  { q: "Segundo a Lei de Little, o tempo médio de ciclo é igual a…", o: ["WIP × Throughput", "WIP / Throughput", "Throughput / WIP", "WIP + Throughput"], a: 1 },
+  { q: "Qual destes NÃO é um evento do Scrum?", o: ["Sprint Review", "Daily Scrum", "Retrospective", "Release Party"], a: 3 },
+  { q: "O que mostra um Cumulative Flow Diagram (CFD)?", o: ["O custo do projeto", "Os itens em cada estado ao longo do tempo", "As horas de cada pessoa", "Os defeitos por módulo"], a: 1 },
+  { q: "Qual é a primeira fase do Design Thinking?", o: ["Prototype", "Ideate", "Empathize", "Test"], a: 2 },
+  { q: "No Manifesto Ágil, valoriza-se mais…", o: ["Processos e ferramentas", "Documentação extensa", "Software a funcionar", "Seguir um plano"], a: 2 }
+];
+const TIME = 15;
+
+const $ = (id) => document.getElementById(id);
+let index = 0, correct = 0, left = TIME, timerId = null, answered = false;
+
+function show(section) {
+  ["start", "game", "end"].forEach((s) => $(s).classList.toggle("hidden", s !== section));
+}
+
+function start() {
+  index = 0;
+  correct = 0;
+  show("game");
+  render();
+}
+
+function render() {
+  const item = QUESTIONS[index];
+  answered = false;
+  $("progress").textContent = `${index + 1}/${QUESTIONS.length}`;
+  $("barFill").style.width = `${(index / QUESTIONS.length) * 100}%`;
+  $("question").textContent = item.q;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("nextBtn").classList.add("hidden");
+  const box = $("options");
+  box.innerHTML = "";
+  item.o.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.onclick = () => answer(i);
+    box.appendChild(b);
+  });
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerId);
+  left = TIME;
+  updateTimer();
+  timerId = setInterval(() => {
+    left--;
+    updateTimer();
+    if (left <= 0) answer(-1);
+  }, 1000);
+}
+
+function updateTimer() {
+  $("timer").textContent = `${left}s`;
+  $("timer").classList.toggle("low", left <= 5);
+}
+
+function answer(choice) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerId);
+  const item = QUESTIONS[index];
+  const buttons = $("options").querySelectorAll("button");
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.a) b.classList.add("correct");
+    else if (i === choice) b.classList.add("wrong");
+  });
+  if (choice === item.a) {
+    correct++;
+    $("feedback").textContent = "Certo!";
+    $("feedback").className = "feedback ok";
+  } else if (choice === -1) {
+    $("feedback").textContent = "Tempo esgotado! Conta como errada.";
+    $("feedback").className = "feedback bad";
+  } else {
+    $("feedback").textContent = "Errado.";
+    $("feedback").className = "feedback bad";
+  }
+  $("barFill").style.width = `${((index + 1) / QUESTIONS.length) * 100}%`;
+  $("nextBtn").textContent = index === QUESTIONS.length - 1 ? "Ver resultado" : "Seguinte";
+  $("nextBtn").classList.remove("hidden");
+}
+
+function next() {
+  index++;
+  if (index < QUESTIONS.length) render();
+  else finish();
+}
+
+function finish() {
+  show("end");
+  $("score").textContent = `${correct}/${QUESTIONS.length}`;
+  $("scoreText").textContent = `Acertaste ${correct} de ${QUESTIONS.length} perguntas.`;
+}
+
+$("startBtn").onclick = start;
+$("nextBtn").onclick = next;
+$("restartBtn").onclick = start;
+</script>
+</body>
+</html>
