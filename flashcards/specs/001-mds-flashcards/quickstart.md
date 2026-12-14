@@ -27,3 +27,7 @@ python -m http.server 8766
 | V11 | Largura 360 px (DevTools) | Sem scroll horizontal, botões visíveis | Responsive · SC-004 |
 | V12 | Só teclado: Tab, Espaço, S, R, B, Enter nos botões do resumo | Sessão completa sem rato | SC-003 |
 | V13 | Ativar reduced-motion (DevTools → Rendering) | Cartão muda de face sem rotação | FR-011 |
+| V14 | Marcar 2 cartões; carregar em «Anular» (e depois tecla U) | Volta ao cartão anterior pela frente, sem marca, progresso recua; «Anular» desativado no início | FR-013 |
+| V15 | Chegar ao resumo; «Anular» | Volta ao cartão 12/12 sem marca; contadores corrigidos | FR-013, US2-6 |
+| V16 | Baralho com 3 «Rever» → «Rever só estes» → marcar os 3 «Sei» | Resumo da revisão com 0 a rever e certificado disponível | FR-010, US4-2 |
+| V17 | Ronda «Rever só estes» com 3 cartões; marcar 1 «Sei»; Baralhar; marcar os 3 «Sei» | Volta a «1/3»; no fim o certificado continua disponível (ciclo mantido) | FR-005, US3-3 |

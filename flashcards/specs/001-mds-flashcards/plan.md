@@ -9,6 +9,10 @@ clique/teclado (animação 3D, desligada com `prefers-reduced-motion`), é marca
 «Rever», e a sessão termina num resumo com recomeçar, «Rever só estes» e download de PDF (guia de
 estudo ou certificado). JavaScript sem frameworks; jsPDF de CDN só para os PDFs.
 
+**Iteração 2 (após `/speckit-clarify`)**: botão «Anular» para a última marcação (também no resumo),
+ciclo de estudo que soma as rondas «Rever só estes» para o certificado, e «Baralhar» numa ronda de
+revisão que mantém o ciclo. Ver research.md R7 e data-model.md (`history`, `baseKnown`, `known`).
+
 ## Technical Context
 
 **Language/Version**: HTML5, CSS3, JavaScript ES2020 (scripts clássicos, sem módulos, para abrir

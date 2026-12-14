@@ -48,3 +48,13 @@
   Design Thinking (1), Manifesto Ágil (2). Explicações de 2–3 frases, cada uma com fonte.
 - **Rationale**: Cobre os mesmos temas do Quiz (comparabilidade) sem repetir as perguntas do Quiz
   palavra por palavra.
+
+## R7. Anular e ciclo de estudo (clarify de 2026-12-14)
+
+- **Decision**: A sessão guarda `history` (pilha das marcações) e `known` (cartões «Sei» no ciclo).
+  `undo` tira o último da pilha. As rondas «Rever só estes» recebem o `known` da sessão anterior
+  como `baseKnown`; baralhar repõe `known = baseKnown`.
+- **Rationale**: Continua a ser lógica pura e testável na consola (R3). Guardar só a pilha basta
+  porque «Anular» desfaz apenas a última marcação de cada vez; não é preciso histórico de estados.
+- **Alternatives considered**: guardar cópias completas da sessão a cada passo (mais simples de
+  desfazer, mas duplica estado e complica o ciclo de estudo entre sessões).
