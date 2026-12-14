@@ -9,38 +9,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
+    color-scheme: light;
     --isec: #9e0b0f;
-    --isec-deep: #6e0709;
-    --isec-soft: #f6e4e2;
-    --bg: #faf6f1;
-    --bg-glow: #f3e3dc;
+    --isec-deep: #7a080b;
+    --isec-soft: #fdeeee;
+    --bg: #f4f6fb;
+    --bg-glow: #e9edf7;
     --card: #ffffff;
-    --ink: #24181a;
-    --muted: #7c6a67;
-    --line: #ecdcd6;
-    --ok: #1f7a52;
-    --ok-soft: #e3f3eb;
-    --bad: #c0392b;
-    --bad-soft: #fbe8e5;
-    --shadow: 0 24px 60px -20px rgba(110, 7, 9, .28), 0 2px 6px rgba(36, 24, 26, .06);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --isec: #e0484c;
-      --isec-deep: #ff7a7d;
-      --isec-soft: #3a1c1e;
-      --bg: #161012;
-      --bg-glow: #2a1416;
-      --card: #211719;
-      --ink: #f6ecea;
-      --muted: #b3a09d;
-      --line: #3a2b2d;
-      --ok: #4cc38a;
-      --ok-soft: #173326;
-      --bad: #ff6b5e;
-      --bad-soft: #3a1d1a;
-      --shadow: 0 24px 60px -20px rgba(0, 0, 0, .6);
-    }
+    --ink: #1b1f33;
+    --muted: #6b7085;
+    --line: #e4e7f0;
+    --ok: #16825d;
+    --ok-soft: #e8f6ef;
+    --bad: #d64545;
+    --bad-soft: #fdeeee;
+    --shadow: 0 30px 60px -30px rgba(27, 31, 51, .25), 0 2px 8px rgba(27, 31, 51, .05);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -102,7 +85,7 @@
     position: absolute;
     inset: 0 0 auto 0;
     height: 5px;
-    background: linear-gradient(90deg, var(--isec-deep), var(--isec), #d9674a);
+    background: var(--isec);
   }
 
   /* Ecrã inicial */
@@ -265,6 +248,45 @@
   .review .mark.bad { background: var(--bad); }
   .review small { display: block; color: var(--muted); margin-top: 2px; }
 
+  /* Downloads em PDF */
+  .downloads {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin: 0 0 22px;
+    background: var(--bg);
+  }
+  .downloads h3 { margin: 0 0 4px; font-size: 1rem; }
+  .downloads p { margin: 0 0 14px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+  .downloads label { display: block; font-size: .8rem; font-weight: 700; margin-bottom: 6px; }
+  .downloads input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    font: inherit;
+    margin-bottom: 14px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .downloads input:focus { outline: none; border-color: var(--isec); }
+  .secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 2px solid var(--isec);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--isec);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .secondary:hover { background: var(--isec-soft); }
+  .secondary:disabled { opacity: .5; cursor: wait; }
+  .end-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
   footer { margin-top: 18px; color: var(--muted); font-size: .78rem; text-align: center; }
 
   .hidden { display: none !important; }
@@ -340,12 +362,22 @@
       </div>
     </div>
     <ul class="review" id="review"></ul>
-    <button class="primary" id="restartBtn">Recomeçar <span aria-hidden="true">↻</span></button>
+    <div class="downloads">
+      <h3 id="dlTitle"></h3>
+      <p id="dlText"></p>
+      <label for="studentName">O teu nome</label>
+      <input id="studentName" type="text" maxlength="60" placeholder="Ex.: Maria Silva" autocomplete="name">
+      <button class="secondary" id="dlBtn"></button>
+    </div>
+    <div class="end-actions">
+      <button class="primary" id="restartBtn">Recomeçar <span aria-hidden="true">↻</span></button>
+    </div>
   </section>
 </main>
 
 <footer>Instituto Superior de Engenharia de Coimbra · Grupo 3 · P2</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 // Cada opção tem a sua explicação: porque está certa ou porque está errada.
 const QUESTIONS = [
@@ -438,6 +470,82 @@ const QUESTIONS = [
     ]
   }
 ];
+// Material de estudo de cada tema, usado no PDF das respostas erradas.
+const STUDY = [
+  {
+    t: "Duração do Sprint (Scrum)",
+    s: [
+      "O Sprint é o evento que contém todos os outros eventos do Scrum. Tem uma duração fixa de um mês ou menos, e um novo Sprint começa logo a seguir ao anterior terminar.",
+      "A duração curta existe para criar ciclos de aprendizagem frequentes: em cada Sprint a equipa entrega um Increment utilizável, inspeciona-o com os stakeholders e adapta o plano. Sprints mais longos atrasam o feedback e aumentam o risco de o produto se afastar do que o cliente precisa.",
+      "Durante o Sprint, o Sprint Goal mantém-se, mas o âmbito pode ser clarificado e renegociado com o Product Owner. Só o Product Owner pode cancelar um Sprint, e apenas se o Sprint Goal deixar de fazer sentido."
+    ],
+    ref: "Schwaber, K. & Sutherland, J. (2020). The Scrum Guide."
+  },
+  {
+    t: "Responsabilidades no Scrum",
+    s: [
+      "A equipa Scrum tem três responsabilidades (accountabilities): Product Owner, Scrum Master e Developers.",
+      "O Product Owner é responsável por maximizar o valor do produto. Para isso define e comunica o Product Goal, cria e ordena os itens do Product Backlog e garante que o backlog é transparente e compreendido.",
+      "O Scrum Master é responsável pela eficácia da equipa: ensina o Scrum, remove impedimentos e ajuda a organização a adotá-lo. Os Developers criam em cada Sprint um Increment utilizável, planeiam o Sprint Backlog e cumprem a Definition of Done. Clientes e outros interessados são stakeholders, fora da equipa Scrum."
+    ],
+    ref: "Schwaber, K. & Sutherland, J. (2020). The Scrum Guide."
+  },
+  {
+    t: "Limites de WIP (Kanban)",
+    s: [
+      "WIP significa Work in Progress, ou seja, o trabalho que já começou e ainda não terminou. Um limite de WIP define quantos itens de trabalho podem estar em curso ao mesmo tempo, numa coluna ou em todo o fluxo.",
+      "Os limites aplicam-se a itens de trabalho, não a pessoas. Com eles, o quadro passa a ser um sistema pull: só se puxa trabalho novo quando há capacidade, em vez de se empurrar tudo para a equipa.",
+      "Limitar o WIP reduz a multitarefa e as mudanças de contexto, faz aparecer os estrangulamentos (o trabalho acumula-se antes deles) e, pela Lei de Little, encurta o tempo que cada item demora a ser entregue."
+    ],
+    ref: "Vacanti, D. & Coleman, J. The Kanban Guide. kanbanguides.org"
+  },
+  {
+    t: "Lei de Little",
+    s: [
+      "A Lei de Little relaciona três métricas de fluxo, em média e num sistema estável: Cycle Time médio = WIP médio / Throughput médio.",
+      "Exemplo: se uma equipa tem em média 10 itens em curso e entrega 2 itens por dia, cada item demora em média 10 / 2 = 5 dias. Se a equipa reduzir o WIP para 6 itens sem mudar o throughput, o cycle time desce para 3 dias.",
+      "A conclusão prática é que, para entregar mais depressa, muitas vezes não é preciso trabalhar mais: basta começar menos coisas ao mesmo tempo. A lei só vale para médias num sistema estável, por isso não serve para prever um item isolado."
+    ],
+    ref: "Little, J. D. C. (1961). A Proof for the Queuing Formula L = λW. Operations Research, 9(3). Vacanti, D. (2015). Actionable Agile Metrics for Predictability."
+  },
+  {
+    t: "Eventos do Scrum",
+    s: [
+      "O Scrum tem cinco eventos: o Sprint, que contém todos os outros, o Sprint Planning, o Daily Scrum, a Sprint Review e a Sprint Retrospective.",
+      "Sprint Planning: define o porquê (Sprint Goal), o quê e o como do Sprint. Daily Scrum: 15 minutos por dia para os Developers inspecionarem o progresso em direção ao Sprint Goal. Sprint Review: a equipa mostra o Increment aos stakeholders e adapta o Product Backlog. Sprint Retrospective: a equipa analisa como trabalhou e planeia melhorias.",
+      "Cada evento é uma oportunidade formal para inspecionar e adaptar. Reuniões como uma «Release Party» podem existir numa empresa, mas não fazem parte do Scrum."
+    ],
+    ref: "Schwaber, K. & Sutherland, J. (2020). The Scrum Guide."
+  },
+  {
+    t: "Cumulative Flow Diagram (CFD)",
+    s: [
+      "O CFD mostra, para cada dia, quantos itens estão em cada estado do fluxo (por exemplo: A fazer, Em curso, Em revisão, Feito). Cada estado é uma banda colorida, e as bandas vão-se empilhando ao longo do tempo.",
+      "Como se lê: a distância vertical entre as linhas de entrada e de saída de um estado é o WIP nesse dia; a distância horizontal dá uma aproximação do tempo que os itens demoram a atravessar o fluxo; a inclinação da banda «Feito» é o throughput.",
+      "Sinais de alerta: uma banda que alarga indica que o trabalho está a acumular-se (um estrangulamento); linhas horizontais durante vários dias indicam que nada está a avançar."
+    ],
+    ref: "Vacanti, D. (2015). Actionable Agile Metrics for Predictability. Vacanti, D. & Coleman, J. The Kanban Guide."
+  },
+  {
+    t: "Fases do Design Thinking",
+    s: [
+      "O modelo do Hasso Plattner Institute of Design (d.school) de Stanford tem cinco fases: Empathize, Define, Ideate, Prototype e Test.",
+      "Empathize: observar e falar com as pessoas para perceber as suas necessidades reais. Define: transformar o que se aprendeu numa formulação clara do problema. Ideate: gerar muitas ideias de solução. Prototype: construir versões rápidas e baratas das melhores ideias. Test: experimentá-las com os utilizadores e aprender com o resultado.",
+      "Começa-se pela empatia porque é fácil resolver bem o problema errado. O processo não é linear: um teste pode levar a voltar à definição do problema ou a gerar novas ideias."
+    ],
+    ref: "Hasso Plattner Institute of Design at Stanford. An Introduction to Design Thinking: Process Guide."
+  },
+  {
+    t: "Valores do Manifesto Ágil",
+    s: [
+      "O Manifesto para o Desenvolvimento Ágil de Software (2001) tem quatro valores: indivíduos e interações mais do que processos e ferramentas; software a funcionar mais do que documentação abrangente; colaboração com o cliente mais do que negociação de contratos; responder à mudança mais do que seguir um plano.",
+      "O Manifesto não diz que os itens da direita não têm valor. Diz que, embora tenham valor, os da esquerda são mais valorizados.",
+      "Os quatro valores são completados por doze princípios, como entregar software a funcionar com frequência, aceitar mudanças de requisitos mesmo tarde no desenvolvimento e refletir regularmente sobre como a equipa se pode tornar mais eficaz."
+    ],
+    ref: "Beck, K. et al. (2001). Manifesto for Agile Software Development. agilemanifesto.org"
+  }
+];
+
 const TIME = 15;
 const LETTERS = ["A", "B", "C", "D"];
 const R_SMALL = 2 * Math.PI * 22;
@@ -588,7 +696,194 @@ function finish() {
       : `${answers[i] === -1 ? "Sem resposta" : "Respondeste: " + item.o[answers[i]]} · Certa: ${item.o[item.a]}`;
     $("review").appendChild(li);
   });
+  const perfect = correct === total;
+  $("dlTitle").textContent = perfect ? "Acertaste tudo! Descarrega o teu certificado" : "Descarrega o teu guia de estudo";
+  $("dlText").textContent = perfect
+    ? "Escreve o teu nome para ele aparecer no certificado em PDF."
+    : `Um PDF com as ${total - correct} perguntas que falhaste: a tua resposta, a certa, porquê, e uma explicação do tema com a fonte para estudares.`;
+  $("dlBtn").innerHTML = perfect ? "Descarregar certificado (PDF) <span aria-hidden=\"true\">↓</span>" : "Descarregar guia de estudo (PDF) <span aria-hidden=\"true\">↓</span>";
   $("restartBtn").focus({ preventScroll: true });
+}
+
+// ---------- PDF ----------
+let logoData = null;
+async function loadLogo() {
+  if (logoData) return logoData;
+  try {
+    const blob = await (await fetch("isec.png")).blob();
+    logoData = await new Promise((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.readAsDataURL(blob);
+    });
+  } catch (e) {
+    logoData = null;
+  }
+  return logoData;
+}
+
+// As fontes base do PDF só têm caracteres latinos: troca os restantes.
+function pdfText(s) {
+  return String(s)
+    .replace(/[–—]/g, "-")
+    .replace(/…/g, "...")
+    .replace(/→/g, "->")
+    .replace(/λ/g, "lambda ")
+    .replace(/[^\x00-\xff]/g, "");
+}
+
+function today() {
+  return new Date().toLocaleDateString("pt-PT", { day: "2-digit", month: "long", year: "numeric" });
+}
+
+function fileName(base, name) {
+  const slug = name ? "_" + name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") : "";
+  return `${base}${slug}.pdf`;
+}
+
+const RED = [158, 11, 15], INK = [27, 31, 51], MUTED = [107, 112, 133], OKC = [22, 130, 93], BADC = [214, 69, 69];
+
+async function studyPdf(name) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const W = 210, M = 20, CW = W - 2 * M, BOTTOM = 280;
+  let y = 0;
+  const logo = await loadLogo();
+
+  const write = (text, { size = 10.5, color = INK, style = "normal", gap = 1.5, indent = 0 } = {}) => {
+    doc.setFont("helvetica", style);
+    doc.setFontSize(size);
+    doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(pdfText(text), CW - indent);
+    const lh = size * 0.42;
+    lines.forEach((ln) => {
+      if (y + lh > BOTTOM) { doc.addPage(); y = M; }
+      doc.text(ln, M + indent, y);
+      y += lh;
+    });
+    y += gap;
+  };
+  const ensure = (h) => { if (y + h > BOTTOM) { doc.addPage(); y = M; } };
+
+  // Capa / cabeçalho
+  doc.setFillColor(...RED);
+  doc.rect(0, 0, W, 4, "F");
+  if (logo) doc.addImage(logo, "PNG", M, 12, 29, 19.8);
+  y = 44;
+  write("Guia de estudo", { size: 24, style: "bold", gap: 2 });
+  write("Quiz Relâmpago · Metodologias de Desenvolvimento de Software", { size: 11, color: MUTED, gap: 6 });
+  const wrong = QUESTIONS.map((q, i) => i).filter((i) => answers[i] !== QUESTIONS[i].a);
+  write(`${name ? "Aluno: " + name + "   ·   " : ""}Data: ${today()}   ·   Resultado: ${correct}/${QUESTIONS.length}`, { size: 10, color: MUTED, gap: 4 });
+  write(`Este guia reúne as ${wrong.length} perguntas que falhaste. Para cada uma tens a tua resposta, a resposta certa, a explicação das duas e um resumo do tema para estudares, com a fonte.`, { gap: 6 });
+
+  wrong.forEach((i, n) => {
+    const item = QUESTIONS[i], st = STUDY[i], got = answers[i];
+    ensure(40);
+    doc.setDrawColor(...RED);
+    doc.setLineWidth(0.6);
+    doc.line(M, y, M + 12, y);
+    y += 7;
+    write(`${n + 1}. ${st.t}`, { size: 15, style: "bold", color: RED, gap: 3 });
+    write(item.q, { size: 11, style: "bold", gap: 3 });
+    write(got === -1 ? "A tua resposta: sem resposta (o tempo esgotou)" : `A tua resposta: ${item.o[got]}`, { color: BADC, style: "bold", gap: 1 });
+    if (got !== -1) write(item.e[got], { indent: 4, gap: 2.5 });
+    write(`Resposta certa: ${item.o[item.a]}`, { color: OKC, style: "bold", gap: 1 });
+    write(item.e[item.a], { indent: 4, gap: 4 });
+    write("Para estudar", { size: 9, style: "bold", color: MUTED, gap: 1.5 });
+    st.s.forEach((p) => write(p, { gap: 2.5 }));
+    write(`Fonte: ${st.ref}`, { size: 9, style: "italic", color: MUTED, gap: 9 });
+  });
+
+  ensure(20);
+  write("Depois de estudares estes temas, volta a fazer o quiz. Se acertares todas, recebes o certificado.", { style: "italic", color: MUTED });
+
+  const pages = doc.getNumberOfPages();
+  for (let p = 1; p <= pages; p++) {
+    doc.setPage(p);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(...MUTED);
+    doc.text("ISEC · Politécnico de Coimbra · MDS · Grupo 3, P2", M, 290);
+    doc.text(`${p}/${pages}`, W - M, 290, { align: "right" });
+  }
+  doc.save(fileName("Guia_de_estudo", name));
+}
+
+async function certificatePdf(name) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
+  const W = 297, H = 210, CX = W / 2;
+  const logo = await loadLogo();
+
+  doc.setDrawColor(...RED);
+  doc.setLineWidth(1.6);
+  doc.rect(10, 10, W - 20, H - 20);
+  doc.setLineWidth(0.4);
+  doc.rect(14, 14, W - 28, H - 28);
+
+  if (logo) doc.addImage(logo, "PNG", CX - 19, 24, 38, 25.9);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.setTextColor(...RED);
+  doc.text("C E R T I F I C A D O", CX, 66, { align: "center" });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(13);
+  doc.setTextColor(...MUTED);
+  doc.text("Certifica-se que", CX, 80, { align: "center" });
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(30);
+  doc.setTextColor(...INK);
+  doc.text(pdfText(name), CX, 96, { align: "center" });
+  doc.setDrawColor(...MUTED);
+  doc.setLineWidth(0.3);
+  doc.line(CX - 70, 101, CX + 70, 101);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(13);
+  doc.setTextColor(...INK);
+  const body = doc.splitTextToSize(pdfText(`concluiu o Quiz Relâmpago de Metodologias de Desenvolvimento de Software com ${correct} em ${QUESTIONS.length} respostas certas, demonstrando conhecimento de Scrum, Kanban, Lei de Little, Cumulative Flow Diagram, Design Thinking e Manifesto Ágil.`), 200);
+  doc.text(body, CX, 114, { align: "center", lineHeightFactor: 1.5 });
+
+  doc.setFontSize(11);
+  doc.setTextColor(...MUTED);
+  doc.text(pdfText(`Coimbra, ${today()}`), CX, 148, { align: "center" });
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(48);
+  doc.setTextColor(...OKC);
+  doc.text(`${correct}/${QUESTIONS.length}`, W - 40, 176, { align: "right" });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...MUTED);
+  doc.text(pdfText("Instituto Superior de Engenharia de Coimbra · Politécnico de Coimbra"), 30, 170);
+  doc.text(pdfText("Certificado de conclusão do quiz · projeto académico de MDS (Grupo 3, P2)"), 30, 175);
+
+  doc.save(fileName("Certificado_Quiz_Relampago", name));
+}
+
+async function download() {
+  const name = $("studentName").value.trim();
+  const perfect = correct === QUESTIONS.length;
+  if (perfect && !name) {
+    $("studentName").focus();
+    $("studentName").placeholder = "Escreve o teu nome para o certificado";
+    return;
+  }
+  if (!window.jspdf) {
+    alert("Não foi possível gerar o PDF. Verifica a ligação à internet e tenta outra vez.");
+    return;
+  }
+  $("dlBtn").disabled = true;
+  try {
+    if (perfect) await certificatePdf(name);
+    else await studyPdf(name);
+  } finally {
+    $("dlBtn").disabled = false;
+  }
 }
 
 document.addEventListener("keydown", (ev) => {
@@ -602,6 +897,8 @@ document.addEventListener("keydown", (ev) => {
 $("startBtn").onclick = start;
 $("nextBtn").onclick = next;
 $("restartBtn").onclick = start;
+$("dlBtn").onclick = download;
+loadLogo();
 </script>
 </body>
 </html>
