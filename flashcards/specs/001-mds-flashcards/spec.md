@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Approved (equipa, 2026-12-14 13:51)
+**Status**: Approved (equipa, 2026-12-14 13:52)
 
 **Input**: User description: "Flashcards de Estudo de MDS. Um baralho de 12 cartões sobre Scrum, Kanban, métricas de fluxo, Design Thinking e Manifesto Ágil. A frente tem uma pergunta ou conceito; o verso tem a explicação e a fonte. O cartão vira ao clicar, ou com a tecla Espaço. Depois de ver o verso, o aluno marca o cartão como «Sei» ou «Rever». O baralho pode ser baralhado. Há um indicador de progresso, por exemplo «5/12». No fim aparece um resumo com quantos sabe e quantos tem de rever, a lista dos cartões a rever e um botão Recomeçar. O aluno pode também recomeçar só com os cartões «Rever». No fim pode descarregar um PDF com os cartões a rever, para estudar. Se souber todos, descarrega um certificado. O visual é o mesmo do Quiz: tema claro com o símbolo do ISEC."
 

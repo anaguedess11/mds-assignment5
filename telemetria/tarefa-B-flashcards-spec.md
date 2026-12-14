@@ -11,12 +11,12 @@ Fluxo: constitution → specify → plan → tasks → implement (cada passo num
 | # | Hora | Passo / prompt | Resultado | Retrabalho? | Defeito encontrado? |
 |---|------|----------------|-----------|-------------|---------------------|
 | 0 | 13:48 | Instalar uv e Spec Kit, `specify init` | Pasta .specify/ e skills speckit-* criadas | Não | Não (a opção `--ai` da documentação antiga já não existe; passou a `--integration`) |
-| 1 | 13:49 | constitution | 6 princípios + restrições do experimento (v1.0.0) | Não | Não |
-| 2 | 13:51 | specify (descrição proposta e aprovada pela equipa: "aprovo") | spec.md com 4 user stories, 12 FR, 5 SC, edge cases; checklist 16/16 | Não | Não |
+| 1 | 13:50 | constitution | 6 princípios + restrições do experimento (v1.0.0) | Não | Não |
+| 2 | 13:52 | specify (descrição proposta e aprovada pela equipa: "aprovo") | spec.md com 4 user stories, 12 FR, 5 SC, edge cases; checklist 16/16 | Não | Não |
 | 3 | 13:53 | plan | plan.md, research.md (6 decisões), data-model.md, contracts/ui.md, quickstart.md (V1–V13) | Não | Não |
 | 4 | 13:54 | tasks | tasks.md: 22 tarefas em 7 fases + matriz critério → FR → tarefa | Não | Não |
 | 5 | 13:55 | implement | 6 ficheiros em flashcards/site/; T007 (lógica na consola) passou | Não | Não |
-| 6 | 14:00 | implement · validação quickstart | V1–V12 passaram após 1 correção | Sim: CSS do cartão refeito (altura) | Sim: texto do verso transbordava a 360 px em 5 cartões |
+| 6 | 13:57 | implement · validação quickstart | V1–V12 passaram após 1 correção | Sim: CSS do cartão refeito (altura) | Sim: texto do verso transbordava a 360 px em 5 cartões |
 
 ## Retrabalho
 - Implement: layout do cartão (faces em posição absoluta → grelha) depois do teste a 360 px.
