@@ -1,50 +1,66 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Flashcards de Estudo Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Página estática única
+A aplicação MUST ser uma single-page app estática (HTML, CSS e JavaScript), sem backend, sem base de
+dados e sem passo de build, publicada no Netlify. Os dados dos cartões MUST ficar no código ou num
+ficheiro JSON do próprio projeto.
+Razão: o enunciado do Assignment 5 exige SPA sem backend no Netlify; sem build, qualquer elemento da
+equipa consegue correr o projeto abrindo um ficheiro.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Critérios de aceitação primeiro
+Cada critério de aceitação da Tarefa B do enunciado MUST ser coberto por pelo menos um requisito na
+spec e por pelo menos uma tarefa em `tasks.md`. Nada é dado como feito sem ser verificado no browser
+contra o critério correspondente.
+Razão: o produto só precisa de cumprir os critérios; o valor do trabalho está na análise, não no
+polimento.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Acessível e responsivo
+A interface MUST funcionar com rato, toque e teclado (incluindo virar o cartão sem rato), ter
+contraste de texto WCAG AA, respeitar `prefers-reduced-motion` e funcionar de 360 px a ecrã de
+desktop sem scroll horizontal.
+Razão: é uma ferramenta de estudo para qualquer aluno e o enunciado pede "visually attractive and
+responsive".
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Identidade visual do ISEC
+O visual MUST usar tema claro (fundo claro, cartões brancos) com o vermelho do ISEC (#9e0b0f) apenas
+como cor de destaque, e mostrar o símbolo do ISEC. Verde e vermelho só para estados ("sei" /
+"rever").
+Razão: preferência da equipa, já validada na Tarefa A; manter o mesmo estilo nas duas tarefas
+reduz uma diferença que não é o método.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Conteúdo correto e com fonte
+O conteúdo dos cartões MUST estar em português, ser tecnicamente correto e cada cartão MUST indicar
+a fonte (Scrum Guide 2020, Kanban Guide, Manifesto Ágil, etc.).
+Razão: é material de estudo; um cartão errado ensina mal.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Simplicidade
+JavaScript sem frameworks. Bibliotecas externas só quando um requisito não se cumpre razoavelmente
+sem elas, carregadas de CDN com versão fixa e justificadas no `plan.md`.
+Razão: produto pequeno, prazo de horas; menos dependências, menos defeitos.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Restrições do Experimento
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- O mesmo agente de IA da Tarefa A MUST ser usado nesta tarefa.
+- O esforço MUST ser comparável ao da Tarefa A: não acrescentar funcionalidades fora da spec.
+- Todos os artefactos do Spec Kit (constitution, spec, plan, tasks) MUST ficar versionados no
+  repositório, com um commit por fase.
+- A telemetria (hora, passos, retrabalho, defeitos) MUST ser registada em
+  `telemetria/tarefa-B-flashcards-spec.md` ao longo do trabalho.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Fluxo de Desenvolvimento
+
+1. constitution → specify → (clarify, se houver dúvidas) → plan → tasks → implement.
+2. A equipa revê e aprova a spec antes do plan.
+3. Implementação pela ordem de `tasks.md`; cada tarefa é marcada como feita só depois de verificada.
+4. Antes de publicar: percorrer todos os critérios de aceitação no browser (desktop e telemóvel).
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Esta constitution prevalece sobre preferências pontuais durante a implementação. Alterações MUST ser
+feitas neste ficheiro, com nova versão (MAJOR: remover ou redefinir um princípio; MINOR: novo
+princípio ou secção; PATCH: clarificações) e registadas na telemetria. Cada fase do fluxo verifica
+o cumprimento dos princípios (o `plan.md` tem uma secção Constitution Check).
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
